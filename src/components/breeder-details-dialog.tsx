@@ -14,8 +14,9 @@ import { useGetEventInventory, useCreatePayment, useUpdatePayment, useDeletePaym
 import { useAdminListBirds } from "@/lib/api/admin-birds";
 import { useSettleRefund } from "@/lib/api/event-inventory";
 import { setEntryDeleted } from "@/lib/api/event-inventory-items";
-import { ChevronRight, Download, FileText, Plus, Trash2, Edit, UserPlus, ArrowLeft, Repeat, UserCog } from "lucide-react";
+import { ChevronRight, Download, FileText, Mail, Plus, Trash2, Edit, UserPlus, ArrowLeft, Repeat, UserCog } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { Event, EventInventory, EventInventoryItem } from "@/lib/types";
 import type { RegistrationAccount } from "@/lib/hayloft-account";
 import { useQuery } from "@tanstack/react-query";
@@ -74,6 +75,24 @@ function AccountSection({ title, rows, total }: { title: string; rows: Array<[st
       </div>
     </div>
   );
+}
+
+// Compose URLs take to/subject/body only — no URL scheme can attach a file, so
+// the PDF is downloaded alongside and the admin drops it into the draft.
+const WEBMAIL: Record<string, (to: string, subject: string, body: string) => string> = {
+  Gmail: (to, su, body) => `https://mail.google.com/mail/?view=cm&fs=1&${new URLSearchParams({ to, su, body })}`,
+  Outlook: (to, subject, body) => `https://outlook.live.com/mail/0/deeplink/compose?${new URLSearchParams({ to, subject, body })}`,
+  Yahoo: (to, subject, body) => `https://compose.mail.yahoo.com/?${new URLSearchParams({ to, subject, body })}`,
+};
+
+function mailReport(provider: string, url: string, to: string, title: string) {
+  // Open first: a window opened after anything async is popup-blocked.
+  window.open(WEBMAIL[provider](to, title, `Hi,\n\nPlease find your ${title} report attached.\n`), "_blank", "noopener");
+  const a = document.createElement("a");
+  a.href = url; // served as Content-Disposition: attachment
+  a.download = "";
+  a.click();
+  toast.info("Report downloaded — attach it to the draft");
 }
 
 function fmtMoney(v: number) {
@@ -585,25 +604,37 @@ export function BreederDetailsDialog({
                   Reports
                 </summary>
                 <div className="p-4 pt-0 flex flex-wrap gap-2">
-                  {breederReports.map((r) => (
-                    <Button
-                      key={r.key}
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        showDoc(
-                          apiEndpoints.reports.download(r.key, "pdf", {
-                            seasonId: eventInventory.seasonId ?? event.seasonId ?? undefined,
-                            breederId: eventInventory.breederId ?? undefined,
-                          }),
-                          r.title
-                        )
-                      }
-                    >
-                      <FileText className="h-3.5 w-3.5 mr-1" />
-                      {r.title}
-                    </Button>
-                  ))}
+                  {breederReports.map((r) => {
+                    const url = apiEndpoints.reports.download(r.key, "pdf", {
+                      seasonId: eventInventory.seasonId ?? event.seasonId ?? undefined,
+                      breederId: eventInventory.breederId ?? undefined,
+                    });
+                    const email = eventInventory.breeder?.email;
+                    return (
+                      <div key={r.key} className="flex">
+                        <Button size="sm" variant="outline" className={email ? "rounded-r-none" : ""} onClick={() => showDoc(url, r.title)}>
+                          <FileText className="h-3.5 w-3.5 mr-1" />
+                          {r.title}
+                        </Button>
+                        {email && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button size="sm" variant="outline" className="rounded-l-none border-l-0 px-2" title={`Mail ${r.title} to ${email}`}>
+                                <Mail className="h-3.5 w-3.5" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {Object.keys(WEBMAIL).map((provider) => (
+                                <DropdownMenuItem key={provider} onClick={() => mailReport(provider, url, email, r.title)}>
+                                  {provider}
+                                </DropdownMenuItem>
+                              ))}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </details>
             )}

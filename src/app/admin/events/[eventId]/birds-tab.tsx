@@ -498,7 +498,8 @@ function AddBirdsDialog({
   onSuccess: () => void;
 }) {
   const [mode, setMode] = useState<AddMode | "">("");
-  const registerMutation = useRegisterBirdToEvent(eventId);
+  const { selectedSeasonId } = useSeasonContext();
+  const registerMutation = useRegisterBirdToEvent(eventId, selectedSeasonId);
   const bandNumberRef = useRef<HTMLInputElement>(null);
   const [breederId, setBreederId] = useState("");
 
@@ -577,7 +578,7 @@ function AddBirdsDialog({
   }, [existingItems]);
 
   // mode=event state
-  const addMutation = useAddBirdsToEvent(eventId);
+  const addMutation = useAddBirdsToEvent(eventId, selectedSeasonId);
   const [sourceEventId, setSourceEventId] = useState("");
   const [selectedBirdIds, setSelectedBirdIds] = useState<Set<number>>(new Set());
   const { data: eventsData } = useListEvents({ params: mode === "event" ? {} : undefined });

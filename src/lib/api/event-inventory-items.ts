@@ -40,19 +40,23 @@ export const useListEventInventoryItems = (
   });
 };
 
-export function useAddBirdsToEvent(eventId: string | number) {
+// seasonId: without it the route falls back to the event's active season,
+// so birds land in a season other than the one the admin is viewing.
+export function useAddBirdsToEvent(eventId: string | number, seasonId?: number | null) {
   return useApiMutation({
     method: "POST",
     endpoint: apiEndpoints.eventInventory.addBirds(eventId),
+    params: seasonId ? { seasonId: String(seasonId) } : undefined,
     queryKey: ["event-inventory-items"],
     exact: false,
   });
 }
 
-export function useRegisterBirdToEvent(eventId: string | number) {
+export function useRegisterBirdToEvent(eventId: string | number, seasonId?: number | null) {
   return useApiMutation({
     method: "POST",
     endpoint: `/api/admin/event/${eventId}/register-bird`,
+    params: seasonId ? { seasonId: String(seasonId) } : undefined,
     queryKey: ["event-inventory-items"],
     exact: false,
   });
