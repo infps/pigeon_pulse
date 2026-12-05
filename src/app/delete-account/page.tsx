@@ -9,14 +9,21 @@ export const metadata: Metadata = {
 
 export default function DeleteAccountPage() {
   return (
-    <LegalPage title="Delete your Pigeon Pulse account" updated="November 13, 2026">
+    <LegalPage title="Delete your Pigeon Pulse account" updated="December 5, 2026">
       <p>
-        You can ask {COMPANY} to delete your Pigeon Pulse account and the personal data linked to
-        it at any time. This applies to accounts used in the Pigeon Pulse app on Android and iOS
-        and on the Pigeon Pulse website.
+        You can delete your Pigeon Pulse account and the personal data linked to it at any time.
+        This applies to accounts used in the Pigeon Pulse app on Android and iOS and on the
+        Pigeon Pulse website.
       </p>
 
-      <h2>How to request deletion</h2>
+      <h2>Delete it in the app</h2>
+      <p>
+        Open the Pigeon Pulse app and go to <strong>Settings</strong> (organisers: the{" "}
+        <strong>More</strong> tab), then tap <strong>Delete account</strong> and confirm. Your
+        account is deleted straight away and you are signed out.
+      </p>
+
+      <h2>Or ask {COMPANY} by email</h2>
       <ol>
         <li>
           Send an email to <Mail subject="Delete my Pigeon Pulse account" /> from the email
